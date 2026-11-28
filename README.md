@@ -95,9 +95,10 @@ El servidor queda en `http://localhost:8080`. Puedes comprobarlo abriendo `http:
    - crea un clúster gratuito (M0) y un usuario de base de datos;
    - en *Network Access*, permite `0.0.0.0/0`;
    - copia la cadena `mongodb+srv://...`.
-2. **Render:**
-   - crea un servicio **Web Service** desde este repositorio y elige **Docker**;
-   - agrega las variables `MONGO_URI`, `MONGO_DB` y `JWT_SECRET`.
+2. **Render** (el repositorio ya trae `render.yaml`):
+   - entra a Render con tu cuenta de GitHub y elige **New → Blueprint**;
+   - selecciona este repositorio; Render crea el servicio con Docker, plan gratuito y revisión de salud en `/api/salud`;
+   - cuando te lo pida, pega tu `MONGO_URI` (solo ahí, nunca en GitHub). `JWT_SECRET` se genera solo y `MONGO_DB` queda como `sidii`.
 3. **App Android:** en `gradle.properties`, cambia `sidiiApiRelease=https://TU-SERVICIO.onrender.com/api`.
 
 En el plan gratuito, Render apaga el servicio después de un rato sin uso. La primera petición puede tardar unos 30 a 60 segundos mientras "despierta". Al arrancar, el servidor corre la revisión de alertas pendiente.
@@ -114,3 +115,5 @@ src/main/kotlin/sidii/backend/
 ├── rutas/                 Auth, Datos, Periodos y Alertas
 └── alertas/               Motor de alertas (catálogo, acciones, avisos) y tareas programadas
 ```
+
+En la raíz: `Dockerfile` (imagen para Render) y `render.yaml` (configuración del servicio).

@@ -12,5 +12,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=compilacion /app/build/install/sidii-backend ./
 ENV PORT=8080
+# Memoria ajustada al plan gratuito de Render (512 MB)
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k"
 EXPOSE 8080
 CMD ["./bin/sidii-backend"]

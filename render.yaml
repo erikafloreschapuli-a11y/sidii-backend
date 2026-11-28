@@ -1,0 +1,17 @@
+# Configuración para Render (Blueprint). En Render: New > Blueprint > elige este repositorio.
+# Solo te pedirá MONGO_URI (pégala tú en Render, nunca en GitHub). JWT_SECRET se genera solo.
+services:
+  - type: web
+    name: sidii-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/salud
+    autoDeploy: true
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: sidii
+      - key: JWT_SECRET
+        generateValue: true
