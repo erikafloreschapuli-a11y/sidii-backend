@@ -14,6 +14,7 @@ API para la app móvil de SIDII: seguimiento de indicadores con **semáforo de c
 | Registros | `POST /api/data/guardar` · `GET /api/data` · `PUT /api/data/{id}` · `DELETE /api/data/{id}` · `GET /api/data/tipos` · `GET /api/data/subtipos/{tipo}` · `GET /api/data/semaforo/resumen` |
 | Periodos | `GET /api/periods` · `PUT /api/periods` (SUPER_ADMIN) |
 | Alertas | `GET /api/alertas?filtro=activas\|todas` · `GET /api/alertas/resumen` · `POST /api/alertas/{id}/accion` · `POST /api/alertas/{id}/leida` · `POST /api/alertas/leidas` |
+| IA (Groq) | `POST /api/ayuda/preguntar` · `POST /api/auditorias/preauditorias` (multipart: `documento` PDF + `datosActividad` JSON) · `GET /api/auditorias/preauditorias` |
 | Salud | `GET /api/salud` |
 
 - **Errores:** siempre llegan como `{ "msg": "texto para el usuario" }`.
@@ -52,6 +53,19 @@ API para la app móvil de SIDII: seguimiento de indicadores con **semáforo de c
   - un dato confirmado como correcto no vuelve a alertar;
   - las prórrogas y los recordatorios vencen y se reabren solos.
 - **Acciones sobre alertas:** aprobar o rechazar prórroga, solicitar revisión, pedir prórroga, posponer, confirmar dato, hacer ADMIN y reportar un cambio. Si dos personas actúan al mismo tiempo, la segunda recibe un 409.
+
+### Inteligencia artificial (opcional)
+
+Con `GROQ_API_KEY` configurada, el backend usa [Groq](https://console.groq.com) (modelo `openai/gpt-oss-20b`). La llave solo vive en el servidor; la app nunca la ve.
+
+- **Asistente de ayuda:** responde preguntas sobre SIDII con un contexto fijo de la app, el rol de quien pregunta y el periodo vigente. Límite: 60 preguntas por usuario al día.
+- **Preauditoría:** extrae el texto del PDF con PDFBox (máximo 12 MB) y la IA lo compara con los datos de la actividad. Devuelve nivel de relación, hallazgos por gravedad, recomendaciones y limitaciones. Límite: 10 por usuario en 24 horas.
+- **Protecciones:**
+  - el texto del PDF se marca como no confiable y se le indica al modelo que no obedezca instrucciones que vengan dentro;
+  - una cita solo se acepta si aparece literalmente en el PDF; si no, el hallazgo queda como `no_verificada`;
+  - los valores fuera de lo permitido se reemplazan y las longitudes se recortan;
+  - no se juzgan firmas ni la autenticidad del documento, y las imágenes no se envían a la IA.
+- **Sin llave:** estas rutas responden `503` y la app usa sus respuestas básicas.
 
 ## Ejecutar en tu computadora
 

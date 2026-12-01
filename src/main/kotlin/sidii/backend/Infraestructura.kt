@@ -90,6 +90,7 @@ class BaseDatos(val db: MongoDatabase) {
     val registros = db.getCollection<RegistroDoc>("registros")
     val ajustes = db.getCollection<AjustesDoc>("ajustes")
     val alertas = db.getCollection<AlertaDoc>("alertas")
+    val preauditorias = db.getCollection<PreauditoriaDoc>("preauditorias")
 
     suspend fun crearIndices() {
         usuarios.createIndex(Indexes.ascending("emailNorm"), IndexOptions().unique(true))
@@ -103,6 +104,7 @@ class BaseDatos(val db: MongoDatabase) {
             .partialFilterExpression(Filters.eq("activa", true)))
         alertas.createIndex(Indexes.compoundIndex(Indexes.ascending("destinatarios"), Indexes.descending("updatedAt")))
         alertas.createIndex(Indexes.ascending("dato", "activa"))
+        preauditorias.createIndex(Indexes.compoundIndex(Indexes.ascending("usuario"), Indexes.descending("createdAt")))
     }
 
     companion object {

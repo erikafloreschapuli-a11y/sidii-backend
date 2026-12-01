@@ -34,6 +34,7 @@ dependencies {
     implementation("org.mongodb:bson-kotlinx:$mongo")
     implementation("at.favre.lib:bcrypt:0.10.2")
     implementation("ch.qos.logback:logback-classic:1.5.18")
+    implementation("org.apache.pdfbox:pdfbox:3.0.4") // texto de los PDF para la preauditoría
 
     testImplementation("io.ktor:ktor-server-test-host:$ktor")
     testImplementation("io.ktor:ktor-client-content-negotiation:$ktor")

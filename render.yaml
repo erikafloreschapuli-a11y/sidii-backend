@@ -15,3 +15,6 @@ services:
         value: sidii
       - key: JWT_SECRET
         generateValue: true
+      # IA (Groq): la llave la pegas tú en Render. Sin ella la app usa respuestas básicas y no hace preauditorías.
+      - key: GROQ_API_KEY
+        sync: false

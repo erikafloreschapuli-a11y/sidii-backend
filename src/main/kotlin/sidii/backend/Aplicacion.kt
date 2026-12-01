@@ -31,6 +31,10 @@ import sidii.backend.rutas.rutasAlertas
 import sidii.backend.rutas.rutasAuth
 import sidii.backend.rutas.rutasDatos
 import sidii.backend.rutas.rutasPeriodos
+import sidii.backend.rutas.rutasIa
+import sidii.backend.ia.ClienteGroq
+import sidii.backend.ia.ContadorDiario
+import sidii.backend.ia.ModeloIA
 
 /** Usuario autenticado en la petición actual (siempre leído de la base, así un cambio de rol aplica de inmediato). */
 data class UsuarioSesion(val id: String, val role: String, val name: String, val email: String) {
@@ -39,10 +43,11 @@ data class UsuarioSesion(val id: String, val role: String, val name: String, val
 }
 
 /** Dependencias compartidas por las rutas. */
-class Servicios(val config: Config, val bd: BaseDatos) {
+class Servicios(val config: Config, val bd: BaseDatos, val ia: ModeloIA? = ClienteGroq.desde(config)) {
     val tokens = Tokens(config.jwtSecreto)
     val intentos = LimiteIntentos(config.maxIntentosAcceso)
     val alertas = MotorAlertas(bd, config)
+    val preguntasIa = ContadorDiario(config.maxPreguntasDia)
 
     suspend fun usuarioPorToken(token: String?): UsuarioSesion? {
         val id = token?.let(tokens::idDe) ?: return null
@@ -65,6 +70,8 @@ fun ApplicationCall.exigirSuperAdmin(): UsuarioSesion = usuario().also { if (!it
 fun ApplicationCall.tokenBearer(): String? = request.header("Authorization")?.removePrefix("Bearer ")?.trim()?.ifBlank { null }
 
 const val TAMANIO_MAXIMO = 1024 * 1024L
+const val TAMANIO_MAXIMO_PDF = 12 * 1024 * 1024L
+const val RUTA_PREAUDITORIA = "/api/auditorias/preauditorias"
 
 fun Application.modulo(servicios: Servicios) {
     install(XForwardedHeaders) // Render y otros proxies: IP real del cliente para el límite de intentos
@@ -81,10 +88,11 @@ fun Application.modulo(servicios: Servicios) {
             challenge { _, _ -> call.respond(HttpStatusCode.Unauthorized, Msg("No autorizado - inicia sesión de nuevo")) }
         }
     }
-    // El JSON de la API es pequeño: se rechazan cuerpos de más de 1 MB.
+    // El JSON de la API es pequeño: se rechazan cuerpos de más de 1 MB (12 MB solo para subir el PDF de la preauditoría).
     install(createApplicationPlugin("LimiteTamanio") {
         onCall { call ->
-            if ((call.request.contentLength() ?: 0) > TAMANIO_MAXIMO) {
+            val limite = if (call.request.local.uri.substringBefore('?') == RUTA_PREAUDITORIA) TAMANIO_MAXIMO_PDF else TAMANIO_MAXIMO
+            if ((call.request.contentLength() ?: 0) > limite) {
                 call.respond(HttpStatusCode.PayloadTooLarge, Msg("La petición es demasiado grande."))
             }
         }
@@ -96,6 +104,7 @@ fun Application.modulo(servicios: Servicios) {
         rutasDatos(servicios)
         rutasPeriodos(servicios)
         rutasAlertas(servicios)
+        rutasIa(servicios)
     }
 }
 

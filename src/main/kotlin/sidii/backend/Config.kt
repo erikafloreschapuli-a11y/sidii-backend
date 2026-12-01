@@ -11,6 +11,13 @@ data class Config(
     val horasPosponer: Int = 24,
     val diasAvisoCierre: List<Int> = listOf(7, 2),
     val maxIntentosAcceso: Int = 10,
+    // IA (Groq). Sin GROQ_API_KEY el asistente y la preauditoría responden 503 y la app usa su modo sin IA.
+    val groqApiKey: String? = null,
+    val groqModelo: String = "openai/gpt-oss-20b",
+    val groqUrl: String = "https://api.groq.com/openai/v1/chat/completions",
+    val maxPreguntasDia: Int = 60,
+    val maxPreauditoriasDia: Int = 10,
+    val maxCaracteresPdf: Int = 24000,
 ) {
     companion object {
         fun desdeEntorno(env: Map<String, String> = System.getenv()): Config {
@@ -31,6 +38,12 @@ data class Config(
                 horasPosponer = entero("ALERTA_HORAS_POSPONER", 24),
                 diasAvisoCierre = env["ALERTA_DIAS_AVISO_CIERRE"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.isNotEmpty() } ?: listOf(7, 2),
                 maxIntentosAcceso = entero("LOGIN_MAX_INTENTOS", 10),
+                groqApiKey = env["GROQ_API_KEY"]?.trim()?.ifBlank { null },
+                groqModelo = env["GROQ_MODEL"]?.trim()?.ifBlank { null } ?: "openai/gpt-oss-20b",
+                groqUrl = env["GROQ_URL"]?.trim()?.ifBlank { null } ?: "https://api.groq.com/openai/v1/chat/completions",
+                maxPreguntasDia = entero("IA_MAX_PREGUNTAS_DIA", 60),
+                maxPreauditoriasDia = entero("IA_MAX_PREAUDITORIAS_DIA", 10),
+                maxCaracteresPdf = entero("IA_MAX_CARACTERES_PDF", 24000),
             )
         }
     }

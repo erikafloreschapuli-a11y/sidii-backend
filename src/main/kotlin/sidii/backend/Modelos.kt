@@ -184,3 +184,42 @@ data class AlertaDto(
     val acciones: List<AccionDto>,
     val historial: List<HistorialDto>,
 )
+
+// ------------------------------------------------------------------ Preauditoría con IA
+
+@Serializable
+data class Hallazgo(
+    val categoria: String,
+    val gravedad: String,
+    val titulo: String,
+    val detalle: String,
+    val fuente: String,
+    val cita: String = "",
+)
+
+@Serializable
+data class ResultadoPreauditoria(
+    val nivelRelacion: String,
+    val resumen: String,
+    val hallazgos: List<Hallazgo>,
+    val recomendaciones: List<String>,
+    val limitaciones: List<String>,
+    val modelo: String,
+    val caracteresAnalizados: Int,
+    val aviso: String,
+)
+
+@Serializable
+data class PreauditoriaDoc(
+    @SerialName("_id") val id: String,
+    val usuario: String,
+    val actividad: String,
+    val archivo: String,
+    val createdAt: Long,
+    val resultado: ResultadoPreauditoria,
+)
+
+@Serializable
+data class PreauditoriaDto(val id: String, val actividad: String, val archivo: String, val fecha: String?, val resultado: ResultadoPreauditoria)
+
+fun PreauditoriaDoc.aDto() = PreauditoriaDto(id, actividad, archivo, iso(createdAt), resultado)
